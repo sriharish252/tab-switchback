@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tab Switchback settings</title>
+    <style>
+      :root { color-scheme: light dark; font: 14px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; --accent: #3b6fe0; }
+      body { max-width: 660px; margin: 48px auto; padding: 0 24px; }
+      h1 { font-size: 24px; margin: 0 0 4px; }
+      h2 { font-size: 15px; margin: 32px 0 8px; }
+      p.lead { margin: 0 0 24px; opacity: 0.75; }
+      .card { border: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: 12px; padding: 18px 20px; }
+      .status { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; background: #d9822b; flex: none; }
+      .on .dot { background: #2f9e5b; }
+      .setup ol { padding-left: 20px; margin: 12px 0 0; }
+      .setup li { margin: 10px 0; }
+      .on .setup { display: none; }
+      .done { display: none; margin: 8px 0 0; opacity: 0.75; }
+      .on .done { display: block; }
+      pre { margin: 8px 0; padding: 10px 12px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+            background: color-mix(in srgb, currentColor 7%, transparent); font: 12px/1.45 ui-monospace, Consolas, monospace; }
+      kbd { font: 12px ui-monospace, Consolas, monospace; padding: 1px 5px; border-radius: 4px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+      button { font: inherit; padding: 6px 12px; cursor: pointer; border-radius: 6px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; }
+      button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+      .why { font-size: 13px; opacity: 0.7; margin-top: 14px; }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+      .row small { display: block; opacity: 0.6; }
+      select, input[type="number"] { font: inherit; padding: 4px 6px; }
+      input[type="number"] { width: 72px; }
+      table { width: 100%; border-collapse: collapse; }
+      td { padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+      td:last-child { text-align: right; font-family: ui-monospace, Consolas, monospace; }
+      .saved { opacity: 0; transition: opacity 200ms; font-size: 13px; }
+      .saved.on { opacity: 0.7; }
+    </style>
+  </head>
+  <body>
+    <h1>Tab Switchback</h1>
+    <p class="lead">Hold <kbd>Ctrl</kbd> and tap <kbd>Tab</kbd> to move through your recent tabs. Let go of Ctrl to switch. A quick tap jumps straight back to your last tab.</p>
+
+    <div class="card" id="ctrlTab">
+      <div class="status"><span class="dot"></span><span id="statusText">Ctrl+Tab is not set up yet</span></div>
+      <p class="done">Ctrl+Tab and Ctrl+Shift+Tab now open Tab Switchback. To undo, clear them on Chrome's shortcuts page.</p>
+      <div class="setup">
+        <ol>
+          <li>Copy this one-line command:
+            <pre id="snippet"></pre>
+            <button class="primary" id="copy">Copy command</button>
+          </li>
+          <li><button id="openShortcuts">Open Chrome's shortcuts page</button></li>
+          <li>On that page press <kbd id="devtoolsKey">F12</kbd>, click <b>Console</b>, paste, and press <kbd>Enter</kbd>.
+            If Chrome warns about pasting, type <code>allow pasting</code>, press Enter, then paste again.</li>
+          <li>Come back to this tab. The light above turns green.</li>
+        </ol>
+        <p class="why">Why the extra step: Chrome doesn't let extensions take Ctrl+Tab when they're installed, but it
+          lets you assign it yourself from its own shortcuts page. The command only changes Tab Switchback's two shortcuts.
+          Until then, Tab Switchback uses <kbd id="defaultKey">Alt+Q</kbd>.</p>
+      </div>
+    </div>
+
+    <h2>Settings</h2>
+    <div class="row">
+      <label for="count">Tabs in the switcher</label>
+      <input id="count" type="number" min="2" max="9" />
+    </div>
+    <div class="row">
+      <label for="scope">Recent tabs from<small>Keep each window's tabs separate, or mix them all</small></label>
+      <select id="scope">
+        <option value="window">This window only</option>
+        <option value="all">All windows</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="holdDelay">Show the switcher after holding for<small>Quicker taps just jump to the last tab</small></label>
+      <span><input id="holdDelay" type="number" min="0" max="1000" step="10" /> ms</span>
+    </div>
+    <div class="row">
+      <label for="previews">Page previews<small>Small screenshot of each tab, kept only in memory on this device</small></label>
+      <input id="previews" type="checkbox" />
+    </div>
+    <p class="saved" id="saved">Saved</p>
+
+    <h2>Current shortcuts</h2>
+    <table id="shortcuts"></table>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

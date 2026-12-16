@@ -1,0 +1,100 @@
+# Tab Switchback
+
+Switch Chrome tabs the way you switch apps. Hold **Ctrl** and tap **Tab** to
+move through your most recently used tabs on a strip of page previews, then let
+go of Ctrl to land on the highlighted one. A quick tap jumps straight back to
+the tab you were just on.
+
+| Keys | What happens |
+| --- | --- |
+| Tap Ctrl+Tab | Back to your previous tab, nothing drawn |
+| Hold Ctrl after Ctrl+Tab | Strip of your last 5 tabs, 2nd one highlighted |
+| Tab again (Ctrl held) | Highlight moves right, wraps at the end |
+| Ctrl+Shift+Tab | Highlight moves left |
+| Let go of Ctrl | Switch to the highlighted tab |
+| Esc (Ctrl held) | Close the strip, stay put |
+| Move the mouse over a card / click it | Highlight it / switch to it |
+
+Recent tabs are kept per window by default, so each window has its own list.
+The settings page can mix all windows into one list instead.
+
+## Install
+
+### From source (now)
+
+1. Download or clone this repo to a folder you'll keep, for example
+   `C:\dev\tab-switchback`. Chrome remembers the extension by its folder, so don't
+   move it later.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load
+   unpacked**, and choose the `extension` folder.
+3. The Tab Switchback settings page opens. Follow its **Turn on Ctrl+Tab** steps
+   (below). Until you do, the shortcut is **Alt+Q** (Option+Q on a Mac).
+
+### Turn on Ctrl+Tab (one time)
+
+Chrome doesn't let an extension take Ctrl+Tab when it's installed, and its
+shortcuts page won't accept Tab as a key. It does let you assign it yourself
+from that page's console:
+
+1. On the Tab Switchback settings page, click **Copy command**.
+2. Click **Open Chrome's shortcuts page**.
+3. Press **F12** (Cmd+Option+J on a Mac), click **Console**, paste, and press
+   Enter. If Chrome warns about pasting, type `allow pasting`, press Enter, and
+   paste again.
+4. Back on the settings page, the light turns green: Ctrl+Tab is on.
+
+The command only sets Tab Switchback's two shortcuts (Ctrl+Tab and
+Ctrl+Shift+Tab). To undo it, clear them on `chrome://extensions/shortcuts` and
+Chrome's own Ctrl+Tab comes back.
+
+## Settings
+
+Click the toolbar icon, or **Details → Extension options**.
+
+| Setting | Default |
+| --- | --- |
+| Tabs in the switcher | 5 |
+| Recent tabs from | This window only |
+| Show the switcher after holding for | 120 ms |
+| Page previews | On |
+
+## How it works
+
+- **Recent order** (`mru.js`): one list of tabs, most recent first, updated
+  when you switch tabs or windows, close a tab, drag it to another window, or
+  Chrome swaps a sleeping tab's ID. It lives in session storage, so it survives
+  the background worker sleeping, and after a browser restart it's rebuilt from
+  each tab's last-used time.
+- **Knowing when Ctrl is released** (`keys.js`): Chrome tells the extension
+  about the shortcut but not about letting go. A tiny script in every frame
+  remembers which keys are down. On the first press the worker asks the page
+  whether Ctrl is still held: no means a quick tap (switch now), yes means wait
+  for the key-up. This works even when you're typing inside an embedded frame.
+- **Switch logic** (`sw.js`): everything runs through one queue so a quick tap
+  can't race itself. The strip only appears after the hold delay, and a 10 s
+  watchdog closes it if a key-up is ever missed.
+- **The strip** (`overlay.js`, `switcher-ui.js`): drawn in a closed shadow DOM
+  inside a top-layer popover, so site styles can't touch it and it shows over
+  fullscreen video. It never takes focus.
+- **Previews** (`thumbs.js`): Chrome can only screenshot the visible tab, at
+  most twice a second, so a small preview is taken shortly after each tab
+  becomes active or finishes loading. The last 30 are kept in memory only.
+- **Browser pages** (chrome:// pages, the New Tab page, the Web Store) don't
+  allow extension scripts, and neither does the address bar. From there
+  Ctrl+Tab switches straight to your last tab; hold and press Tab again to get
+  the strip from that tab.
+
+Nothing leaves your computer. See [PRIVACY.md](PRIVACY.md).
+
+## Development
+
+```sh
+npm install
+npm test        # recent-order unit tests (Node 20+)
+npm run e2e     # real-keyboard browser test, Linux with xvfb + xdotool
+```
+
+The browser test sets `CHROME_PATH` to Chrome for Testing or Chromium (branded
+Chrome ignores the flag it uses to load the extension), runs Chrome in a window
+on a virtual display, and types with xdotool so Chrome's own shortcut handling
+is exercised exactly as for a person. Screenshots land in `tests/out/`.

@@ -1,0 +1,84 @@
+// In-page switcher strip. Sits idle until the service worker asks it to draw.
+// It never takes focus or listens for keys (keys.js does that), so it can't
+// clash with the page's own shortcuts.
+(() => {
+  if (globalThis.__switchbackOverlay) return;
+  globalThis.__switchbackOverlay = true;
+
+  let host = null;
+  let ui = null;
+  let open = false;
+
+  function ensure() {
+    const doc = document.documentElement;
+    if (!(doc instanceof HTMLElement)) return false; // XML, SVG and similar
+    if (host?.isConnected) return true;
+
+    host = document.createElement('tab-switchback-overlay');
+    const supportsPopover = typeof host.showPopover === 'function';
+    if (supportsPopover) host.setAttribute('popover', 'manual');
+    const css = [
+      'position: fixed', 'inset: 0', 'margin: 0', 'padding: 0', 'border: 0',
+      'width: 100vw', 'height: 100vh', 'max-width: none', 'max-height: none',
+      'background: transparent', 'overflow: visible', 'pointer-events: none',
+      'z-index: 2147483647', 'color-scheme: normal',
+    ];
+    if (!supportsPopover) css.push('display: none');
+    host.style.cssText = css.map((rule) => `${rule} !important`).join('; ');
+
+    const shadow = host.attachShadow({ mode: 'closed' });
+    ui = globalThis.SwitchbackUI.create(shadow, {
+      onPick: (index) => chrome.runtime.sendMessage({ type: 'switchback:pick', index }),
+      onHover: (index) => chrome.runtime.sendMessage({ type: 'switchback:hover', index }),
+    });
+    doc.append(host);
+    return true;
+  }
+
+  function show() {
+    if (typeof host.showPopover === 'function') {
+      // Re-open so it lands above anything that entered the top layer since
+      // (fullscreen video, site dialogs).
+      if (host.matches(':popover-open')) host.hidePopover();
+      host.showPopover();
+    } else {
+      host.style.setProperty('display', 'block', 'important');
+    }
+    ui.show();
+    open = true;
+  }
+
+  function hide() {
+    if (!open || !host) return;
+    open = false;
+    ui.hide();
+    if (typeof host.hidePopover === 'function') {
+      if (host.matches(':popover-open')) host.hidePopover();
+    } else {
+      host.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+    switch (msg?.type) {
+      case 'switchback:show':
+        if (!ensure()) {
+          reply({ ok: false });
+          return false;
+        }
+        ui.set(msg);
+        show();
+        reply({ ok: true });
+        return false;
+      case 'switchback:update':
+        if (ui) ui.select(msg.index);
+        return false;
+      case 'switchback:hide':
+        hide();
+        return false;
+    }
+    return false;
+  });
+
+  addEventListener('pagehide', hide);
+})();
