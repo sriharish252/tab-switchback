@@ -57,7 +57,8 @@
       "description": "Recent tabs (hold Ctrl, tap the key to move on)"
     },
     "switch-prev": {
-      "description": "Recent tabs, backward (optional)"
+      "suggested_key": { "default": "Ctrl+Shift+Q", "mac": "MacCtrl+Shift+Q" },
+      "description": "Recent tabs, backward"
     }
   }
 }

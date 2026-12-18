@@ -14,7 +14,7 @@ can hand Ctrl+Tab to Tab Switchback instead, like Arc.
 | Let go of Ctrl | Switch to the highlighted tab |
 | Esc (Ctrl held) | Close the strip, stay put |
 | Move the mouse over a card / click it | Highlight it / switch to it |
-| Ctrl+Shift+Q (optional) | Highlight moves left |
+| Ctrl+Shift+Q | Highlight moves left (can be turned off) |
 
 With Ctrl+Tab chosen, read Tab for Q above. Recent tabs are kept per window by
 default, so each window has its own list; the settings page can mix all
@@ -41,7 +41,7 @@ choices and one option:
 | --- | --- |
 | **Ctrl+Q** (default) | Chrome's Ctrl+Tab and Ctrl+Shift+Tab keep their usual job |
 | **Ctrl+Tab** | Tab Switchback takes over Ctrl+Tab, like Arc |
-| **Go backward with Shift** (off by default) | Also binds Ctrl+Shift+Q (or Ctrl+Shift+Tab) to move the highlight left |
+| **Go backward with Shift** (on by default) | Ctrl+Shift+Q (or Ctrl+Shift+Tab) moves the highlight left; turn off to leave that key to Chrome |
 
 An extension can't change its own shortcuts, only Chrome's shortcuts page can,
 and Ctrl+Tab can only be set from that page's console. So when your choice
@@ -73,7 +73,7 @@ options**.
 | Setting | Default |
 | --- | --- |
 | Recent-tab switching | On |
-| Keyboard shortcut | Ctrl+Q, no Shift-backward |
+| Keyboard shortcut | Ctrl+Q, with Ctrl+Shift+Q backward |
 | Tabs in the switcher (2 to 20; more than 6 show as a grid) | 5 |
 | Recent tabs from | This window only |
 | Show the switcher after holding for | 120 ms |

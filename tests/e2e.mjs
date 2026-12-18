@@ -128,6 +128,24 @@ try {
     assert.equal(await activeTitle(), 'Page C');
   });
 
+  await check('out of the box, Ctrl+Shift+Q is set and starts from the oldest shown', async () => {
+    const { prev } = await worker.evaluate(async () => {
+      const c = await chrome.commands.getAll();
+      return { prev: c.find((x) => x.name === 'switch-prev')?.shortcut };
+    });
+    assert.equal(prev, 'Ctrl+Shift+Q');
+    focusChrome();
+    xdo('keydown ctrl keydown shift');
+    await sleep(80);
+    xdo('key q');
+    await sleep(300);
+    assert.equal((await state()).session?.index, 4);
+    xdo('keyup shift keyup ctrl');
+    await sleep(500);
+    assert.equal(await activeTitle(), 'Page A'); // C, E, D, B, A
+    await visit('b', 'd', 'e', 'c'); // back to C, E, D, B, A
+  });
+
   await check('out of the box, Ctrl+Tab is still Chrome\'s own (next tab in the strip)', async () => {
     await tap('ctrl+Tab'); // strip order: A B C D E, so C -> D
     assert.equal(await activeTitle(), 'Page D');
@@ -411,10 +429,10 @@ try {
     }
   });
   await check('switching back to Ctrl+Q gives Chrome its Ctrl+Tab back', async () => {
-    const { page, status, ok } = await chooseShortcut('q', false);
+    const { page, status, ok } = await chooseShortcut('q', true);
     await page.close();
     assert.equal(ok, true);
-    assert.equal(status, 'Chrome is using Ctrl+Q');
+    assert.equal(status, 'Chrome is using Ctrl+Q, Ctrl+Shift+Q backward');
     await visit('a');
     const strip = await worker.evaluate(async () => {
       const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });

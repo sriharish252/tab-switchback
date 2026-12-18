@@ -2,7 +2,7 @@
 //
 // Two commands drive everything:
 //   switch-next  Ctrl+Q by default, or Ctrl+Tab if chosen in settings
-//   switch-prev  optional: Ctrl+Shift+Q or Ctrl+Shift+Tab (unbound by default)
+//   switch-prev  Ctrl+Shift+Q (or Ctrl+Shift+Tab); can be turned off in settings
 //
 // On the first press the page is asked whether the modifier is still held
 // (keys.js). Not held means a quick tap: jump straight to the previous tab.
