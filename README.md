@@ -79,10 +79,19 @@ Click the toolbar icon, or **Details → Extension options**.
 - **Previews** (`thumbs.js`): Chrome can only screenshot the visible tab, at
   most twice a second, so a small preview is taken shortly after each tab
   becomes active or finishes loading. The last 30 are kept in memory only.
-- **Browser pages** (chrome:// pages, the New Tab page, the Web Store) don't
-  allow extension scripts, and neither does the address bar. From there
-  Ctrl+Tab switches straight to your last tab; hold and press Tab again to get
-  the strip from that tab.
+- **Browser pages** (chrome:// pages, the New Tab page, the Web Store, the
+  settings page itself) don't allow extension scripts, and a page can't see
+  keys while the address bar or a side panel has focus. There, presses that
+  come within about a third of a second of each other count as one held
+  switch (Ctrl+Tab, Tab lands on your 3rd most recent tab), and the switch
+  happens when you pause. No strip is drawn on those pages.
+
+## Troubleshooting
+
+The settings page has a **Recent switches** list showing, for each of the last
+20 switches, the kind of page, whether the page saw Ctrl still held, how many
+times Tab was pressed and where it went. If holding Ctrl doesn't open the
+strip, that list shows why.
 
 Nothing leaves your computer. See [PRIVACY.md](PRIVACY.md).
 

@@ -1,7 +1,6 @@
 // Draws the switcher strip inside a shadow root for the in-page overlay
 // (overlay.js).
 (() => {
-  if (globalThis.SwitchbackUI) return;
 
   const CSS = `
     :host { all: initial; }

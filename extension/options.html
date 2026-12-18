@@ -32,6 +32,10 @@
       td { padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
       td:last-child { text-align: right; font-family: ui-monospace, Consolas, monospace; }
       .saved { opacity: 0; transition: opacity 200ms; font-size: 13px; }
+      .note { font-size: 13px; opacity: 0.75; margin: 0 0 8px; }
+      table.diag td, table.diag th { text-align: left; font: 12px ui-monospace, Consolas, monospace; padding: 5px 8px 5px 0;
+        border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+      table.diag th { font-weight: 600; }
       .saved.on { opacity: 0.7; }
     </style>
   </head>
@@ -83,6 +87,14 @@
 
     <h2>Current shortcuts</h2>
     <table id="shortcuts"></table>
+
+    <h2>Recent switches</h2>
+    <p class="note">The last 20 switches, newest first, to help when something doesn't behave as expected.
+      <b>Ctrl held</b> is what the page reported: <i>true</i> means it saw Ctrl still down,
+      <i>false</i> a quick tap, <i>unknown</i> it hadn't seen a key yet, and <i>no reply</i> a page
+      that can't report keys (browser pages, this settings page, or the address bar or a side panel had focus).
+      Only the kind of page is kept, never its address. The list clears when Chrome closes.</p>
+    <table id="diag" class="diag"></table>
 
     <script type="module" src="options.js"></script>
   </body>

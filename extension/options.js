@@ -45,10 +45,47 @@ async function renderShortcuts() {
   document.getElementById('statusText').textContent = on ? 'Ctrl+Tab is on' : 'Ctrl+Tab is not set up yet';
 }
 
-addEventListener('focus', renderShortcuts);
+addEventListener('focus', refresh);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) renderShortcuts();
+  if (!document.hidden) refresh();
 });
+chrome.storage.session.onChanged.addListener((changes) => {
+  if (changes.diag) renderDiag(changes.diag.newValue || []);
+});
+
+function refresh() {
+  renderShortcuts();
+  chrome.storage.session.get('diag').then(({ diag = [] }) => renderDiag(diag));
+}
+
+function renderDiag(rows) {
+  const table = document.getElementById('diag');
+  const cell = (tag, text) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    return el;
+  };
+  const head = document.createElement('tr');
+  for (const h of ['Time', 'Page', 'Ctrl held', 'Tab presses', 'Strip shown', 'Result']) head.append(cell('th', h));
+  const body = rows.map((r) => {
+    const tr = document.createElement('tr');
+    tr.append(
+      cell('td', new Date(r.at).toLocaleTimeString()),
+      cell('td', r.page),
+      cell('td', r.detected),
+      cell('td', String(r.presses)),
+      cell('td', r.shown ? 'yes' : 'no'),
+      cell('td', r.result),
+    );
+    return tr;
+  });
+  if (!rows.length) {
+    const tr = document.createElement('tr');
+    tr.append(cell('td', 'No switches yet in this Chrome session.'));
+    body.push(tr);
+  }
+  table.replaceChildren(head, ...body);
+}
 
 // ------------------------------------------------------------------ settings
 
@@ -77,4 +114,4 @@ async function save(key, input) {
 }
 
 initSettings();
-renderShortcuts();
+refresh();

@@ -15,6 +15,10 @@ import { loadSettings } from './settings.js';
 
 const FAVICON_URL = chrome.runtime.getURL('/_favicon/');
 const WATCHDOG_MS = 10_000;
+// On pages that can't report key-ups, presses this close together count as one
+// held switch (Ctrl+Tab, Tab lands on the 3rd tab); a pause ends it.
+const BLIND_MS = 350;
+const DIAG_MAX = 20;
 
 let order = []; // [tabId, windowId][], most recent first
 let session = null;
@@ -133,6 +137,10 @@ async function start(delta, tab) {
     shown: false,
     showTimer: null,
     watchdog: null,
+    blindTimer: null,
+    blind: false,
+    detected: '',
+    steps: 1,
   };
 
   // Ask the page whether the modifier is still down.
@@ -141,11 +149,17 @@ async function start(delta, tab) {
     .sendMessage(current.id, { type: 'switchback:arm', id, modifier })
     .catch(() => null);
 
-  if (!answer?.held) {
-    // A quick tap, or a page that can't report key-ups (chrome:// pages, the
-    // New Tab page, address bar focused): switch right away, like a tap.
-    return commit();
+  session.detected = answer == null ? 'no reply' : String(answer.held);
+
+  if (answer == null) {
+    // This page can't report key-ups (chrome:// pages, New Tab, the address
+    // bar or a side panel has focus). Treat quick repeat presses as one held
+    // switch and finish after a short pause.
+    session.blind = true;
+    armBlindTimer();
+    return;
   }
+  if (answer.held === false) return commit(); // quick tap: Ctrl already up
 
   // Freshen the current tab's preview before anything is drawn over it.
   if (settings.previews) thumbs.captureNow(current.windowId, current.id);
@@ -155,14 +169,23 @@ async function start(delta, tab) {
 
 function move(delta) {
   session.index = mru.step(session.index, delta, session.tabs.length);
+  session.steps++;
+  if (session.blind) return armBlindTimer();
   armWatchdog();
   if (session.shown) return sendToOrigin({ type: 'switchback:update', index: session.index });
+}
+
+function armBlindTimer() {
+  clearTimeout(session.blindTimer);
+  const id = session.id;
+  session.blindTimer = setTimeout(() => queue(() => (session?.id === id ? commit() : undefined)), BLIND_MS);
 }
 
 async function commit(indexOverride) {
   if (!session) return;
   const s = endSession();
   if (indexOverride != null && s.tabs[indexOverride]) s.index = indexOverride;
+  logSwitch(s, s.index === 0 ? 'stayed' : `went to #${s.index + 1}`);
   const target = s.tabs[s.index];
   await hideOverlay(s);
   if (!target || s.index === 0) return;
@@ -174,7 +197,9 @@ async function commit(indexOverride) {
 
 async function cancel() {
   if (!session) return;
-  await hideOverlay(endSession());
+  const s = endSession();
+  logSwitch(s, 'cancelled');
+  await hideOverlay(s);
 }
 
 function endSession() {
@@ -182,6 +207,7 @@ function endSession() {
   session = null;
   clearTimeout(s.showTimer);
   clearTimeout(s.watchdog);
+  clearTimeout(s.blindTimer);
   return s;
 }
 
@@ -285,6 +311,21 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 });
 
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+
+// -------------------------------------------------------------- diagnostics
+
+// A short log of recent switches, shown on the settings page, so a problem on
+// someone's machine can be seen without a debugger. Records only the kind of
+// page, never its address or title. Cleared when Chrome closes.
+function logSwitch(s, result) {
+  const url = s.origin.url || s.origin.pendingUrl || '';
+  const page = /^(https?|file):/.test(url) ? 'web page' : url.split(':')[0] + ' page';
+  const entry = { at: Date.now(), page, detected: s.detected, presses: s.steps, shown: s.shown, result };
+  chrome.storage.session
+    .get('diag')
+    .then(({ diag = [] }) => chrome.storage.session.set({ diag: [entry, ...diag].slice(0, DIAG_MAX) }))
+    .catch(() => {});
+}
 
 // -------------------------------------------------------------------- utils
 

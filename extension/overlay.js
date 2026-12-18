@@ -2,8 +2,11 @@
 // It never takes focus or listens for keys (keys.js does that), so it can't
 // clash with the page's own shortcuts.
 (() => {
-  if (globalThis.__switchbackOverlay) return;
-  globalThis.__switchbackOverlay = true;
+  // After a reload or update, Chrome leaves the old copy running but cut off;
+  // the newest copy takes over (see keys.js).
+  const me = Math.random().toString(36).slice(2);
+  globalThis.__switchbackOverlay = me;
+  const current = () => globalThis.__switchbackOverlay === me;
 
   let host = null;
   let ui = null;
@@ -14,6 +17,7 @@
     if (!(doc instanceof HTMLElement)) return false; // XML, SVG and similar
     if (host?.isConnected) return true;
 
+    for (const stale of document.querySelectorAll('tab-switchback-overlay')) stale.remove();
     host = document.createElement('tab-switchback-overlay');
     const supportsPopover = typeof host.showPopover === 'function';
     if (supportsPopover) host.setAttribute('popover', 'manual');
@@ -60,6 +64,7 @@
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+    if (!current()) return false;
     switch (msg?.type) {
       case 'switchback:show':
         if (!ensure()) {

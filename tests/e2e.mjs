@@ -276,6 +276,51 @@ try {
     await page.close();
   });
 
+  await check('holding Ctrl and pressing Tab twice lands on the 3rd most recent tab', async () => {
+    await visit('a', 'e', 'd'); // D, E, A, ...
+    focusChrome();
+    xdo('keydown ctrl');
+    await sleep(60);
+    xdo('key Tab');
+    await sleep(120);
+    xdo('key Tab');
+    await sleep(80);
+    xdo('keyup ctrl');
+    await sleep(500);
+    assert.equal(await activeTitle(), 'Page A');
+  });
+
+  await check('on a browser page, two quick presses also land on the 3rd tab', async () => {
+    await visit('e', 'd'); // D, E, A, ...
+    const page = await browser.newPage();
+    await page.goto('chrome://version'); // version, D, E, A
+    await page.bringToFront();
+    await sleep(800);
+    focusChrome();
+    xdo('keydown ctrl');
+    await sleep(60);
+    xdo('key Tab');
+    await sleep(150);
+    xdo('key Tab');
+    await sleep(80);
+    xdo('keyup ctrl');
+    await sleep(700);
+    assert.equal(await activeTitle(), 'Page E');
+    await page.close();
+  });
+
+  await check('settings page lists recent switches', async () => {
+    const page = await browser.newPage();
+    await page.goto(`chrome-extension://${extensionId}/options.html`);
+    await sleep(500);
+    const rows = await page.$$eval('#diag tr', (trs) => trs.slice(1).map((tr) => [...tr.cells].map((c) => c.textContent)));
+    await page.screenshot({ path: path.join(out, '5-recent-switches.png'), fullPage: true });
+    await page.close();
+    assert.ok(rows.length >= 5, `only ${rows.length} rows`);
+    assert.ok(rows.some((r) => r[2] === 'true'), 'expected some held switches');
+    assert.ok(rows.some((r) => r[2] === 'no reply'), 'expected a browser-page switch');
+  });
+
   await check('previews were captured', async () => {
     const n = await worker.evaluate(async () => {
       const { thumbs } = await chrome.storage.session.get('thumbs');

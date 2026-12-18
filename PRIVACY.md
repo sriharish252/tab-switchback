@@ -11,6 +11,10 @@ To work, it keeps the following on your device only:
 - **Small screenshots of recently viewed tabs** (up to 30), shown as previews
   in the switcher. Kept in session storage and cleared when Chrome closes. You
   can turn previews off in settings.
+- **A short log of your last 20 switches** (time, the kind of page such as
+  "web page" or "chrome page", and where the switch went), shown on the
+  settings page to help troubleshoot. It never includes page addresses or
+  titles, and is cleared when Chrome closes.
 - **Your settings** (number of tabs, scope, hold delay, previews on or off),
   kept in Chrome's sync storage so they follow your Chrome profile.
 
