@@ -49,6 +49,11 @@ addEventListener('focus', refresh);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refresh();
 });
+// Keep the on/off switch in step with the toolbar popup.
+chrome.storage.sync.onChanged.addListener((changes) => {
+  if (changes.enabled) document.getElementById('enabled').checked = changes.enabled.newValue !== false;
+});
+
 chrome.storage.session.onChanged.addListener((changes) => {
   if (changes.diag) renderDiag(changes.diag.newValue || []);
 });

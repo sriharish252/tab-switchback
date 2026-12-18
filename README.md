@@ -47,12 +47,22 @@ The command only sets Tab Switchback's two shortcuts (Ctrl+Tab and
 Ctrl+Shift+Tab). To undo it, clear them on `chrome://extensions/shortcuts` and
 Chrome's own Ctrl+Tab comes back.
 
+## Turning it on and off
+
+Click the Tab Switchback toolbar icon and flip the switch (it's also the first
+setting on the settings page). When it's off, Ctrl+Tab and Ctrl+Shift+Tab move
+through the tab strip the way Chrome normally does, the icon shows **OFF**, and
+no previews are taken. You don't need to redo the Ctrl+Tab setup to turn it
+back on.
+
 ## Settings
 
-Click the toolbar icon, or **Details → Extension options**.
+Click the toolbar icon and choose **Settings**, or use **Details → Extension
+options**.
 
 | Setting | Default |
 | --- | --- |
+| Recent-tab switching | On |
 | Tabs in the switcher (2 to 20; more than 6 show as a grid) | 5 |
 | Recent tabs from | This window only |
 | Show the switcher after holding for | 120 ms |

@@ -32,6 +32,12 @@
       td { padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
       td:last-child { text-align: right; font-family: ui-monospace, Consolas, monospace; }
       .saved { opacity: 0; transition: opacity 200ms; font-size: 13px; }
+      input.switch { appearance: none; width: 38px; height: 22px; border-radius: 11px; position: relative; cursor: pointer; margin: 0;
+        background: color-mix(in srgb, currentColor 25%, transparent); transition: background 120ms; flex: none; }
+      input.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+        background: white; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform 120ms; }
+      input.switch:checked { background: #2f9e5b; }
+      input.switch:checked::after { transform: translateX(16px); }
       .note { font-size: 13px; opacity: 0.75; margin: 0 0 8px; }
       table.diag td, table.diag th { text-align: left; font: 12px ui-monospace, Consolas, monospace; padding: 5px 8px 5px 0;
         border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
@@ -64,6 +70,10 @@
     </div>
 
     <h2>Settings</h2>
+    <div class="row">
+      <label for="enabled">Recent-tab switching<small>Off: Ctrl+Tab moves through the tab strip, like Chrome normally does</small></label>
+      <input id="enabled" type="checkbox" class="switch" />
+    </div>
     <div class="row">
       <label for="count">Tabs in the switcher<small>2 to 20; more than 6 are shown as a grid</small></label>
       <input id="count" type="number" min="2" max="20" />

@@ -321,6 +321,43 @@ try {
     assert.ok(rows.some((r) => r[2] === 'no reply'), 'expected a browser-page switch');
   });
 
+  await check('switched off: Ctrl+Tab moves through the tab strip, badge says OFF', async () => {
+    const popup = await browser.newPage();
+    await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+    await sleep(300);
+    await popup.click('#enabled'); // the popup's on/off switch
+    await sleep(300);
+    await popup.screenshot({ path: path.join(out, '6-popup-off.png') });
+    await popup.close();
+    const badge = await worker.evaluate(() => chrome.action.getBadgeText({}));
+    assert.equal(badge, 'OFF');
+    await visit('a'); // strip order is A, C, D, E, F ... (B was closed)
+    const strip = await worker.evaluate(async () => {
+      const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      const all = await chrome.tabs.query({ windowId: t.windowId });
+      return all.sort((x, y) => x.index - y.index).map((x) => x.title);
+    });
+    const expected = strip[(strip.indexOf('Page A') + 1) % strip.length];
+    await tap('ctrl+Tab');
+    assert.equal(await activeTitle(), expected);
+    await tap('ctrl+shift+Tab');
+    assert.equal(await activeTitle(), 'Page A');
+  });
+
+  await check('switched back on from the settings page: recent tabs again', async () => {
+    const page = await browser.newPage();
+    await page.goto(`chrome-extension://${extensionId}/options.html`);
+    await sleep(300);
+    assert.equal(await page.$eval('#enabled', (el) => el.checked), false);
+    await page.click('#enabled');
+    await sleep(300);
+    await page.close();
+    assert.equal(await worker.evaluate(() => chrome.action.getBadgeText({})), '');
+    await visit('d', 'a'); // A, D, ...
+    await tap('ctrl+Tab');
+    assert.equal(await activeTitle(), 'Page D');
+  });
+
   await check('previews were captured', async () => {
     const n = await worker.evaluate(async () => {
       const { thumbs } = await chrome.storage.session.get('thumbs');

@@ -24,6 +24,7 @@ let order = []; // [tabId, windowId][], most recent first
 let session = null;
 let sessionSeq = 0;
 let persistTimer = null;
+let enabled = true; // mirrors the "enabled" setting
 
 // Every event and command runs through one queue, so a quick tap (start, then
 // release) or a tab event caused by our own switch can never interleave.
@@ -36,6 +37,8 @@ function queue(fn) {
 const ready = queue(init);
 
 async function init() {
+  enabled = (await loadSettings()).enabled;
+  showOnOff();
   await thumbs.init(() => Boolean(session?.shown));
   const [{ mru: saved }, tabs] = await Promise.all([
     chrome.storage.session.get('mru'),
@@ -56,7 +59,7 @@ chrome.tabs.onActivated.addListener(({ tabId, windowId }) =>
   queue(() => {
     order = mru.touch(order, tabId, windowId);
     persist();
-    thumbs.schedule(windowId, tabId, 500);
+    if (enabled) thumbs.schedule(windowId, tabId, 500);
   }),
 );
 
@@ -71,7 +74,7 @@ chrome.windows.onFocusChanged.addListener((windowId) =>
 );
 
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
-  if (info.status === 'complete' && tab.active) thumbs.schedule(tab.windowId, tabId, 300);
+  if (enabled && info.status === 'complete' && tab.active) thumbs.schedule(tab.windowId, tabId, 300);
 });
 
 chrome.tabs.onRemoved.addListener((tabId) =>
@@ -109,9 +112,45 @@ async function onCommand(command, tab) {
   await ready;
   const delta = command === 'switch-next' ? 1 : command === 'switch-prev' ? -1 : 0;
   if (!delta) return;
+  if (!enabled) return stepInStrip(delta, tab);
   if (session) return move(delta);
   return start(delta, tab);
 }
+
+// Switched off: behave like Chrome's own Ctrl+Tab, moving to the neighbouring
+// tab in the tab strip (wrapping at the ends).
+async function stepInStrip(delta, tab) {
+  const current = tab?.id != null ? tab : await activeTab();
+  if (!current) return;
+  const tabs = await chrome.tabs.query({ windowId: current.windowId });
+  if (tabs.length < 2) return;
+  tabs.sort((a, b) => a.index - b.index);
+  const at = tabs.findIndex((t) => t.id === current.id);
+  const next = tabs[mru.step(at, delta, tabs.length)];
+  await chrome.tabs.update(next.id, { active: true }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- on / off
+
+chrome.storage.sync.onChanged.addListener((changes) => {
+  if (!changes.enabled) return;
+  queue(async () => {
+    enabled = changes.enabled.newValue !== false;
+    showOnOff();
+    if (!enabled && session) await cancel();
+  });
+});
+
+function showOnOff() {
+  chrome.action.setBadgeText({ text: enabled ? '' : 'OFF' });
+  chrome.action.setBadgeBackgroundColor({ color: '#6b6b70' });
+  chrome.action.setTitle({
+    title: enabled ? 'Tab Switchback: on' : 'Tab Switchback: off (Ctrl+Tab moves through the tab strip)',
+  });
+}
+
+// Wake at browser start so the toolbar badge shows the right state.
+chrome.runtime.onStartup.addListener(() => {});
 
 async function start(delta, tab) {
   const settings = await loadSettings();
@@ -310,7 +349,6 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === 'install') chrome.runtime.openOptionsPage();
 });
 
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
 // -------------------------------------------------------------- diagnostics
 

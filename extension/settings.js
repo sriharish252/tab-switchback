@@ -1,5 +1,6 @@
 // User settings, stored in chrome.storage.sync.
 export const DEFAULTS = Object.freeze({
+  enabled: true, // off = Ctrl+Tab moves through the tab strip like normal Chrome
   count: 5, // tabs shown in the switcher
   scope: 'window', // 'window' = recents of the current window, 'all' = every window
   holdDelay: 120, // ms Ctrl must stay down before the switcher appears
