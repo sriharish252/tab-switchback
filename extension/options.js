@@ -1,19 +1,13 @@
 import { DEFAULTS, loadSettings, saveSettings } from './settings.js';
+import { KEYS, isMac, current, matches, applyCommand, kindOf } from './shortcuts.js';
 
-const isMac = /Mac/.test(navigator.platform);
 const saved = document.getElementById('saved');
 let savedTimer;
+let snippet = '';
 
-// ------------------------------------------------------------ Ctrl+Tab setup
+// --------------------------------------------------------- shortcut chooser
 
-const ctrl = isMac ? 'MacCtrl' : 'Ctrl';
-const snippet =
-  `for (const [c, k] of [['switch-next','${ctrl}+Tab'],['switch-prev','${ctrl}+Shift+Tab']]) ` +
-  `await chrome.developerPrivate.updateExtensionCommand({extensionId:'${chrome.runtime.id}',commandName:c,keybinding:k});`;
-
-document.getElementById('snippet').textContent = snippet;
 document.getElementById('devtoolsKey').textContent = isMac ? 'Cmd+Option+J' : 'F12';
-if (isMac) document.getElementById('defaultKey').textContent = 'Option+Q';
 
 document.getElementById('copy').addEventListener('click', async (e) => {
   await navigator.clipboard.writeText(snippet);
@@ -26,23 +20,39 @@ document.getElementById('openShortcuts').addEventListener('click', () => {
 });
 
 async function renderShortcuts() {
-  const commands = (await chrome.commands.getAll()).filter((c) => c.name?.startsWith('switch-'));
+  const { shortcutKey, reverse } = await loadSettings();
+  const chosen = KEYS[shortcutKey];
+  const bound = await current();
+  const ok = matches(bound, shortcutKey, reverse);
+
+  document.getElementById('leadKey').textContent = kindOf(bound.next) === 'tab' ? 'Tab' : kindOf(bound.next) === 'q' ? 'Q' : chosen.key;
+  document.getElementById('reverseHint').textContent = `${chosen.backLabel} moves the highlight the other way`;
+  document.getElementById('shortcutCard').classList.toggle('on', ok);
+
+  const using = [bound.next || 'no shortcut', bound.prev && `${bound.prev} backward`].filter(Boolean).join(', ');
+  document.getElementById('statusText').textContent = ok
+    ? `Chrome is using ${using}`
+    : `Chrome is using ${using}. To switch to ${chosen.label}${reverse ? ` and ${chosen.backLabel}` : ''}:`;
+
+  snippet = applyCommand(chrome.runtime.id, shortcutKey, reverse);
+  document.getElementById('snippet').textContent = snippet;
+  document.getElementById('why').textContent =
+    'Why the extra step: an extension can\'t change its own shortcuts. Chrome only lets you set them on its ' +
+    'shortcuts page, and Ctrl+Tab can only be set from that page\'s console. The command changes nothing but ' +
+    "Tab Switchback's two shortcuts." +
+    (shortcutKey === 'q' ? ' You can also type the new keys into the boxes on that page instead.' : '');
+
   const table = document.getElementById('shortcuts');
-  table.replaceChildren(
-    ...commands.map((c) => {
-      const tr = document.createElement('tr');
-      const name = document.createElement('td');
-      const key = document.createElement('td');
-      name.textContent = c.name === 'switch-next' ? 'Next recent tab' : 'Previous recent tab';
-      key.textContent = c.shortcut || 'Not set';
-      tr.append(name, key);
-      return tr;
-    }),
-  );
-  const next = commands.find((c) => c.name === 'switch-next')?.shortcut || '';
-  const on = /Tab|⇥/.test(next);
-  document.getElementById('ctrlTab').classList.toggle('on', on);
-  document.getElementById('statusText').textContent = on ? 'Ctrl+Tab is on' : 'Ctrl+Tab is not set up yet';
+  const row = (name, key) => {
+    const tr = document.createElement('tr');
+    const a = document.createElement('td');
+    const b = document.createElement('td');
+    a.textContent = name;
+    b.textContent = key || 'Not set';
+    tr.append(a, b);
+    return tr;
+  };
+  table.replaceChildren(row('Recent tabs', bound.next), row('Recent tabs, backward', bound.prev));
 }
 
 addEventListener('focus', refresh);
@@ -96,8 +106,17 @@ function renderDiag(rows) {
 
 async function initSettings() {
   const settings = await loadSettings();
+  for (const radio of document.querySelectorAll('input[name="shortcutKey"]')) {
+    radio.checked = radio.value === settings.shortcutKey;
+    radio.addEventListener('change', async () => {
+      await saveSettings({ shortcutKey: radio.value });
+      flashSaved();
+      renderShortcuts();
+    });
+  }
   for (const key of Object.keys(DEFAULTS)) {
     const input = document.getElementById(key);
+    if (!input) continue;
     if (input.type === 'checkbox') input.checked = settings[key];
     else input.value = settings[key];
     input.addEventListener('change', () => save(key, input));
@@ -113,6 +132,11 @@ async function save(key, input) {
     input.value = value;
   } else value = input.value;
   await saveSettings({ [key]: value });
+  if (key === 'reverse') renderShortcuts();
+  flashSaved();
+}
+
+function flashSaved() {
   saved.classList.add('on');
   clearTimeout(savedTimer);
   savedTimer = setTimeout(() => saved.classList.remove('on'), 1200);

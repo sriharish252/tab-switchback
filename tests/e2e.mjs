@@ -121,32 +121,71 @@ try {
     assert.deepEqual(titles.slice(0, 5), ['Page C', 'Page E', 'Page D', 'Page B', 'Page A']);
   });
 
-  await check('before setup, Alt+Q tap jumps to the last tab', async () => {
-    await tap('alt+q');
+  await check('out of the box, a Ctrl+Q tap jumps to the last tab', async () => {
+    await tap('ctrl+q');
     assert.equal(await activeTitle(), 'Page E');
-    await tap('alt+q');
+    await tap('ctrl+q');
     assert.equal(await activeTitle(), 'Page C');
   });
 
-  // The one-time setup step, exactly as the settings page tells people to do it.
-  const shortcuts = await browser.newPage();
-  await shortcuts.goto('chrome://extensions/shortcuts');
-  await sleep(500);
-  await shortcuts.evaluate(async (id) => {
-    for (const [c, k] of [['switch-next', 'Ctrl+Tab'], ['switch-prev', 'Ctrl+Shift+Tab']])
-      await chrome.developerPrivate.updateExtensionCommand({ extensionId: id, commandName: c, keybinding: k });
-  }, extensionId);
-  await shortcuts.close();
-  await visit('c');
+  await check('out of the box, Ctrl+Tab is still Chrome\'s own (next tab in the strip)', async () => {
+    await tap('ctrl+Tab'); // strip order: A B C D E, so C -> D
+    assert.equal(await activeTitle(), 'Page D');
+    await visit('c');
+  });
 
-  await check('settings page shows Ctrl+Tab as on', async () => {
+  await check('holding Ctrl and tapping Q cycles with the strip', async () => {
+    await visit('e', 'c'); // C, E, D, B, A
+    focusChrome();
+    xdo('keydown ctrl');
+    await sleep(80);
+    xdo('key q');
+    await sleep(450);
+    assert.equal((await state()).session?.shown, true);
+    xdo('key q');
+    await sleep(120);
+    xdo('keyup ctrl');
+    await sleep(500);
+    assert.equal(await activeTitle(), 'Page D');
+    await visit('a', 'b', 'd', 'e', 'c'); // back to C, E, D, B, A
+  });
+
+  // Choose a different shortcut on the settings page, exactly as a person would:
+  // pick it, copy the command shown, run it in the console of Chrome's shortcuts page.
+  async function chooseShortcut(key, reverse) {
     const page = await browser.newPage();
     await page.goto(`chrome-extension://${extensionId}/options.html`);
     await sleep(400);
+    await page.click(`input[name="shortcutKey"][value="${key}"]`);
+    await sleep(200);
+    if ((await page.$eval('#reverse', (el) => el.checked)) !== reverse) await page.click('#reverse');
+    await sleep(300);
+    const command = await page.$eval('#snippet', (el) => el.textContent);
+    const shortcuts = await browser.newPage();
+    await shortcuts.goto('chrome://extensions/shortcuts');
+    await sleep(400);
+    await shortcuts.evaluate(`(async () => { ${command} })()`);
+    await shortcuts.close();
+    await page.bringToFront();
+    await sleep(500);
     const status = await page.$eval('#statusText', (el) => el.textContent);
+    const ok = await page.$eval('#shortcutCard', (el) => el.classList.contains('on'));
+    return { page, status, ok };
+  }
+
+  await check('choosing Ctrl+Tab with Shift-backward on the settings page applies', async () => {
+    const before = await browser.newPage();
+    await before.goto(`chrome-extension://${extensionId}/options.html`);
+    await sleep(300);
+    await before.click('input[name="shortcutKey"][value="tab"]');
+    await sleep(400);
+    await before.screenshot({ path: path.join(out, '1-settings-choose.png'), fullPage: true });
+    await before.close();
+    const { page, status, ok } = await chooseShortcut('tab', true);
     await page.screenshot({ path: path.join(out, '1-settings-after.png') });
     await page.close();
-    assert.equal(status, 'Ctrl+Tab is on');
+    assert.equal(ok, true);
+    assert.equal(status, 'Chrome is using Ctrl+Tab, Ctrl+Shift+Tab backward');
   });
 
   // Closing those tabs made Chrome activate neighbours; restore the order.
@@ -365,6 +404,24 @@ try {
     });
     assert.ok(n >= 3, `only ${n} previews`);
   });
+  await check('switching back to Ctrl+Q gives Chrome its Ctrl+Tab back', async () => {
+    const { page, status, ok } = await chooseShortcut('q', false);
+    await page.close();
+    assert.equal(ok, true);
+    assert.equal(status, 'Chrome is using Ctrl+Q');
+    await visit('a');
+    const strip = await worker.evaluate(async () => {
+      const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      const all = await chrome.tabs.query({ windowId: t.windowId });
+      return all.sort((x, y) => x.index - y.index).map((x) => x.title);
+    });
+    await tap('ctrl+Tab');
+    assert.equal(await activeTitle(), strip[(strip.indexOf('Page A') + 1) % strip.length]);
+    await visit('d', 'a');
+    await tap('ctrl+q');
+    assert.equal(await activeTitle(), 'Page D');
+  });
+
   // Keep last: it reloads the extension, which replaces the worker above.
   await check('reloading the extension mid-switch leaves no stuck strip or errors', async () => {
     const ctl = await browser.newPage();

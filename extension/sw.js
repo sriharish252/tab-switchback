@@ -12,6 +12,7 @@
 import * as mru from './mru.js';
 import * as thumbs from './thumbs.js';
 import { loadSettings } from './settings.js';
+import { current as currentShortcuts, kindOf } from './shortcuts.js';
 
 const FAVICON_URL = chrome.runtime.getURL('/_favicon/');
 const WATCHDOG_MS = 10_000;
@@ -112,7 +113,12 @@ async function onCommand(command, tab) {
   await ready;
   const delta = command === 'switch-next' ? 1 : command === 'switch-prev' ? -1 : 0;
   if (!delta) return;
-  if (!enabled) return stepInStrip(delta, tab);
+  if (!enabled) {
+    // Off. If Tab Switchback owns Ctrl+Tab, keep Ctrl+Tab doing what Chrome
+    // normally does; any other shortcut (Ctrl+Q) simply does nothing.
+    const { next } = await currentShortcuts();
+    return kindOf(next) === 'tab' ? stepInStrip(delta, tab) : undefined;
+  }
   if (session) return move(delta);
   return start(delta, tab);
 }
@@ -145,7 +151,7 @@ function showOnOff() {
   chrome.action.setBadgeText({ text: enabled ? '' : 'OFF' });
   chrome.action.setBadgeBackgroundColor({ color: '#6b6b70' });
   chrome.action.setTitle({
-    title: enabled ? 'Tab Switchback: on' : 'Tab Switchback: off (Ctrl+Tab moves through the tab strip)',
+    title: enabled ? 'Tab Switchback: on' : 'Tab Switchback: off',
   });
 }
 

@@ -1,59 +1,69 @@
 # Tab Switchback
 
-Switch Chrome tabs the way you switch apps. Hold **Ctrl** and tap **Tab** to
+Switch Chrome tabs the way you switch apps. Hold **Ctrl** and tap **Q** to
 move through your most recently used tabs on a strip of page previews, then let
 go of Ctrl to land on the highlighted one. A quick tap jumps straight back to
-the tab you were just on.
+the tab you were just on. Chrome's own Ctrl+Tab keeps working as usual, or you
+can hand Ctrl+Tab to Tab Switchback instead, like Arc.
 
 | Keys | What happens |
 | --- | --- |
-| Tap Ctrl+Tab | Back to your previous tab, nothing drawn |
-| Hold Ctrl after Ctrl+Tab | Strip of your last 5 tabs, 2nd one highlighted |
-| Tab again (Ctrl held) | Highlight moves right, wraps at the end |
-| Ctrl+Shift+Tab | Highlight moves left |
+| Tap Ctrl+Q | Back to your previous tab, nothing drawn |
+| Hold Ctrl after Ctrl+Q | Strip of your last 5 tabs, 2nd one highlighted |
+| Q again (Ctrl held) | Highlight moves right, wraps at the end |
 | Let go of Ctrl | Switch to the highlighted tab |
 | Esc (Ctrl held) | Close the strip, stay put |
 | Move the mouse over a card / click it | Highlight it / switch to it |
+| Ctrl+Shift+Q (optional) | Highlight moves left |
 
-Recent tabs are kept per window by default, so each window has its own list.
-The settings page can mix all windows into one list instead.
+With Ctrl+Tab chosen, read Tab for Q above. Recent tabs are kept per window by
+default, so each window has its own list; the settings page can mix all
+windows into one list instead.
 
 ## Install
 
 ### From source (now)
 
 1. Download or clone this repo to a folder you'll keep, for example
-   `C:\dev\tab-switchback`. Chrome remembers the extension by its folder, so don't
-   move it later.
+   `C:\dev\tab-switchback`. Chrome remembers the extension by its folder, so
+   don't move it later.
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load
    unpacked**, and choose the `extension` folder.
-3. The Tab Switchback settings page opens. Follow its **Turn on Ctrl+Tab** steps
-   (below). Until you do, the shortcut is **Alt+Q** (Option+Q on a Mac).
+3. That's it: Ctrl+Q works straight away (Control+Q on a Mac). The settings
+   page opens so you can change anything below.
 
-### Turn on Ctrl+Tab (one time)
+## Choosing the shortcut
 
-Chrome doesn't let an extension take Ctrl+Tab when it's installed, and its
-shortcuts page won't accept Tab as a key. It does let you assign it yourself
-from that page's console:
+The **Keyboard shortcut** card at the top of the settings page has two
+choices and one option:
 
-1. On the Tab Switchback settings page, click **Copy command**.
+| Choice | Effect |
+| --- | --- |
+| **Ctrl+Q** (default) | Chrome's Ctrl+Tab and Ctrl+Shift+Tab keep their usual job |
+| **Ctrl+Tab** | Tab Switchback takes over Ctrl+Tab, like Arc |
+| **Go backward with Shift** (off by default) | Also binds Ctrl+Shift+Q (or Ctrl+Shift+Tab) to move the highlight left |
+
+An extension can't change its own shortcuts, only Chrome's shortcuts page can,
+and Ctrl+Tab can only be set from that page's console. So when your choice
+differs from what Chrome has, the card turns amber and shows how to apply it:
+
+1. Click **Copy command**.
 2. Click **Open Chrome's shortcuts page**.
 3. Press **F12** (Cmd+Option+J on a Mac), click **Console**, paste, and press
    Enter. If Chrome warns about pasting, type `allow pasting`, press Enter, and
    paste again.
-4. Back on the settings page, the light turns green: Ctrl+Tab is on.
+4. Back on the settings page, the light turns green.
 
-The command only sets Tab Switchback's two shortcuts (Ctrl+Tab and
-Ctrl+Shift+Tab). To undo it, clear them on `chrome://extensions/shortcuts` and
-Chrome's own Ctrl+Tab comes back.
+The command only changes Tab Switchback's two shortcuts. Switching back to
+Ctrl+Q gives Ctrl+Tab back to Chrome. For Ctrl+Q you can also just type the
+keys into the boxes on `chrome://extensions/shortcuts`.
 
 ## Turning it on and off
 
-Click the Tab Switchback toolbar icon and flip the switch (it's also the first
-setting on the settings page). When it's off, Ctrl+Tab and Ctrl+Shift+Tab move
-through the tab strip the way Chrome normally does, the icon shows **OFF**, and
-no previews are taken. You don't need to redo the Ctrl+Tab setup to turn it
-back on.
+Click the Tab Switchback toolbar icon and flip the switch (it's also on the
+settings page). When it's off, the icon shows **OFF**, no previews are taken,
+and the shortcut does nothing; if the shortcut is Ctrl+Tab, it moves through
+the tab strip the way Chrome normally does. Turning it back on needs no setup.
 
 ## Settings
 
@@ -63,6 +73,7 @@ options**.
 | Setting | Default |
 | --- | --- |
 | Recent-tab switching | On |
+| Keyboard shortcut | Ctrl+Q, no Shift-backward |
 | Tabs in the switcher (2 to 20; more than 6 show as a grid) | 5 |
 | Recent tabs from | This window only |
 | Show the switcher after holding for | 120 ms |

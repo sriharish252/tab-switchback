@@ -53,12 +53,11 @@
   },
   "commands": {
     "switch-next": {
-      "suggested_key": { "default": "Alt+Q" },
-      "description": "Next recent tab (set to Ctrl+Tab on the settings page)"
+      "suggested_key": { "default": "Ctrl+Q", "mac": "MacCtrl+Q" },
+      "description": "Recent tabs (hold Ctrl, tap the key to move on)"
     },
     "switch-prev": {
-      "suggested_key": { "default": "Alt+Shift+Q" },
-      "description": "Previous recent tab (set to Ctrl+Shift+Tab on the settings page)"
+      "description": "Recent tabs, backward (optional)"
     }
   }
 }

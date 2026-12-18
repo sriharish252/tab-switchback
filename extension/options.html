@@ -24,6 +24,12 @@
       button { font: inherit; padding: 6px 12px; cursor: pointer; border-radius: 6px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; }
       button.primary { background: var(--accent); color: white; border-color: var(--accent); }
       .why { font-size: 13px; opacity: 0.7; margin-top: 14px; }
+      .cardTitle { font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+      .choice { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+      .choice input { margin-top: 3px; }
+      .choice small, .row small { display: block; opacity: 0.6; font-weight: normal; }
+      .row.tight { border-bottom: 0; padding: 8px 0 14px; }
+      .card .status { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); padding-top: 14px; }
       .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
       .row small { display: block; opacity: 0.6; }
       select, input[type="number"] { font: inherit; padding: 4px 6px; }
@@ -47,11 +53,20 @@
   </head>
   <body>
     <h1>Tab Switchback</h1>
-    <p class="lead">Hold <kbd>Ctrl</kbd> and tap <kbd>Tab</kbd> to move through your recent tabs. Let go of Ctrl to switch. A quick tap jumps straight back to your last tab.</p>
+    <p class="lead">Hold <kbd>Ctrl</kbd> and tap <kbd id="leadKey">Q</kbd> to move through your recent tabs. Let go of Ctrl to switch. A quick tap jumps straight back to your last tab.</p>
 
-    <div class="card" id="ctrlTab">
-      <div class="status"><span class="dot"></span><span id="statusText">Ctrl+Tab is not set up yet</span></div>
-      <p class="done">Ctrl+Tab and Ctrl+Shift+Tab now open Tab Switchback. To undo, clear them on Chrome's shortcuts page.</p>
+    <div class="card" id="shortcutCard">
+      <div class="cardTitle">Keyboard shortcut</div>
+      <label class="choice"><input type="radio" name="shortcutKey" value="q" />
+        <span><b>Ctrl+Q</b><small>Recommended. Chrome's own Ctrl+Tab and Ctrl+Shift+Tab keep working as usual.</small></span></label>
+      <label class="choice"><input type="radio" name="shortcutKey" value="tab" />
+        <span><b>Ctrl+Tab</b><small>Takes over Chrome's Ctrl+Tab, like Arc.</small></span></label>
+      <div class="row tight">
+        <label for="reverse">Go backward with Shift<small id="reverseHint">Ctrl+Shift+Q moves the highlight the other way</small></label>
+        <input id="reverse" type="checkbox" class="switch" />
+      </div>
+
+      <div class="status"><span class="dot"></span><span id="statusText"></span></div>
       <div class="setup">
         <ol>
           <li>Copy this one-line command:
@@ -63,15 +78,13 @@
             If Chrome warns about pasting, type <code>allow pasting</code>, press Enter, then paste again.</li>
           <li>Come back to this tab. The light above turns green.</li>
         </ol>
-        <p class="why">Why the extra step: Chrome doesn't let extensions take Ctrl+Tab when they're installed, but it
-          lets you assign it yourself from its own shortcuts page. The command only changes Tab Switchback's two shortcuts.
-          Until then, Tab Switchback uses <kbd id="defaultKey">Alt+Q</kbd>.</p>
+        <p class="why" id="why"></p>
       </div>
     </div>
 
     <h2>Settings</h2>
     <div class="row">
-      <label for="enabled">Recent-tab switching<small>Off: Ctrl+Tab moves through the tab strip, like Chrome normally does</small></label>
+      <label for="enabled">Recent-tab switching<small>Off: the shortcut does nothing (if it's Ctrl+Tab, it moves through the tab strip like normal)</small></label>
       <input id="enabled" type="checkbox" class="switch" />
     </div>
     <div class="row">
