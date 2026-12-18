@@ -60,7 +60,7 @@
       <label class="choice"><input type="radio" name="shortcutKey" value="q" />
         <span><b>Ctrl+Q</b><small>Recommended. Chrome's own Ctrl+Tab and Ctrl+Shift+Tab keep working as usual.</small></span></label>
       <label class="choice"><input type="radio" name="shortcutKey" value="tab" />
-        <span><b>Ctrl+Tab</b><small>Takes over Chrome's Ctrl+Tab, like Arc.</small></span></label>
+        <span><b>Ctrl+Tab</b><small>Takes over Chrome's Ctrl+Tab, so Ctrl+Tab goes to your recent tabs instead of the next one.</small></span></label>
       <div class="row tight">
         <label for="reverse">Go backward with Shift<small id="reverseHint">Ctrl+Shift+Q moves the highlight the other way</small></label>
         <input id="reverse" type="checkbox" class="switch" />
@@ -104,7 +104,7 @@
     </div>
     <div class="row">
       <label for="previews">Page previews<small>Small screenshot of each tab, kept only in memory on this device</small></label>
-      <input id="previews" type="checkbox" />
+      <input id="previews" type="checkbox" class="switch" />
     </div>
     <p class="saved" id="saved">Saved</p>
 

@@ -4,7 +4,7 @@ Switch Chrome tabs the way you switch apps. Hold **Ctrl** and tap **Q** to
 move through your most recently used tabs on a strip of page previews, then let
 go of Ctrl to land on the highlighted one. A quick tap jumps straight back to
 the tab you were just on. Chrome's own Ctrl+Tab keeps working as usual, or you
-can hand Ctrl+Tab to Tab Switchback instead, like Arc.
+can hand Ctrl+Tab to Tab Switchback instead.
 
 | Keys | What happens |
 | --- | --- |
@@ -40,7 +40,7 @@ choices and one option:
 | Choice | Effect |
 | --- | --- |
 | **Ctrl+Q** (default) | Chrome's Ctrl+Tab and Ctrl+Shift+Tab keep their usual job |
-| **Ctrl+Tab** | Tab Switchback takes over Ctrl+Tab, like Arc |
+| **Ctrl+Tab** | Tab Switchback takes over Ctrl+Tab: it goes to your recent tabs instead of the next one |
 | **Go backward with Shift** (on by default) | Ctrl+Shift+Q (or Ctrl+Shift+Tab) moves the highlight left; turn off to leave that key to Chrome |
 
 An extension can't change its own shortcuts, only Chrome's shortcuts page can,
@@ -114,7 +114,8 @@ The settings page has a **Recent switches** list showing, for each of the last
 times Tab was pressed and where it went. If holding Ctrl doesn't open the
 strip, that list shows why.
 
-Nothing leaves your computer. See [PRIVACY.md](PRIVACY.md).
+Nothing leaves your computer. See [PRIVACY.md](PRIVACY.md). Store listing text,
+screenshots and permission justifications are in [store/](store/LISTING.md).
 
 ## Development
 
@@ -122,6 +123,7 @@ Nothing leaves your computer. See [PRIVACY.md](PRIVACY.md).
 npm install
 npm test        # recent-order unit tests (Node 20+)
 npm run e2e     # real-keyboard browser test, Linux with xvfb + xdotool
+npm run package # builds dist/tab-switchback-<version>.zip for the Chrome Web Store
 ```
 
 The browser test sets `CHROME_PATH` to Chrome for Testing or Chromium (branded

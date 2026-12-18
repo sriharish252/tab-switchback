@@ -3,7 +3,7 @@
   "name": "Tab Switchback",
   "short_name": "Tab Switchback",
   "version": "1.0.0",
-  "description": "Hold Ctrl and tap Tab to switch between your most recently used tabs, with page previews.",
+  "description": "Hold Ctrl and tap Q to switch between your most recently used tabs, with page previews. Ctrl+Tab optional.",
   "minimum_chrome_version": "121",
   "icons": {
     "16": "icons/icon16.png",
