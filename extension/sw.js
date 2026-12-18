@@ -1,8 +1,8 @@
 // Tab Switchback service worker.
 //
 // Two commands drive everything:
-//   switch-next  Ctrl+Tab once set up (Alt+Q until then)
-//   switch-prev  Ctrl+Shift+Tab once set up (Alt+Shift+Q until then)
+//   switch-next  Ctrl+Q by default, or Ctrl+Tab if chosen in settings
+//   switch-prev  optional: Ctrl+Shift+Q or Ctrl+Shift+Tab (unbound by default)
 //
 // On the first press the page is asked whether the modifier is still held
 // (keys.js). Not held means a quick tap: jump straight to the previous tab.
