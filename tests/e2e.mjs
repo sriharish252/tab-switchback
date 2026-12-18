@@ -365,6 +365,37 @@ try {
     });
     assert.ok(n >= 3, `only ${n} previews`);
   });
+  // Keep last: it reloads the extension, which replaces the worker above.
+  await check('reloading the extension mid-switch leaves no stuck strip or errors', async () => {
+    const ctl = await browser.newPage();
+    await ctl.goto('chrome://extensions');
+    await sleep(400);
+    await ctl.evaluate(() => chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }));
+    await visit('c');
+    focusChrome();
+    xdo('keydown ctrl');
+    await sleep(80);
+    xdo('key Tab');
+    await sleep(450);
+    await ctl.evaluate((id) => chrome.developerPrivate.reload(id, { failQuietly: false }), extensionId);
+    xdo('keyup ctrl');
+    await sleep(1500);
+    const open = await pages.c.evaluate(
+      () => [...document.querySelectorAll('tab-switchback-overlay')].filter((h) => h.matches(':popover-open')).length,
+    );
+    await pages.c.mouse.move(600, 380);
+    await pages.c.mouse.move(640, 400);
+    await pages.c.mouse.down();
+    await pages.c.mouse.up();
+    await sleep(500);
+    const errors = await ctl.evaluate(
+      async (id) => (await chrome.developerPrivate.getExtensionInfo(id)).runtimeErrors.map((e) => e.message),
+      extensionId,
+    );
+    await ctl.close();
+    assert.equal(open, 0, 'a strip was left on screen');
+    assert.deepEqual(errors, []);
+  });
 } finally {
   await browser.close();
   server.close();

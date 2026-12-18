@@ -8,6 +8,10 @@
   globalThis.__switchbackOverlay = me;
   const current = () => globalThis.__switchbackOverlay === me;
 
+  // Remove any strip left on the page by an older copy (for example one that
+  // was showing when the extension was reloaded).
+  for (const stale of document.querySelectorAll('tab-switchback-overlay')) stale.remove();
+
   let host = null;
   let ui = null;
   let open = false;
@@ -32,11 +36,29 @@
 
     const shadow = host.attachShadow({ mode: 'closed' });
     ui = globalThis.SwitchbackUI.create(shadow, {
-      onPick: (index) => chrome.runtime.sendMessage({ type: 'switchback:pick', index }),
-      onHover: (index) => chrome.runtime.sendMessage({ type: 'switchback:hover', index }),
+      onPick: (index) => send({ type: 'switchback:pick', index }),
+      onHover: (index) => send({ type: 'switchback:hover', index }),
     });
     doc.append(host);
     return true;
+  }
+
+  // Once the extension is reloaded or updated, this copy can no longer reach it
+  // and Chrome throws "Extension context invalidated". Quietly take the strip
+  // down instead; the newer copy handles everything from then on.
+  function send(msg) {
+    try {
+      chrome.runtime.sendMessage(msg).catch(() => {});
+    } catch {
+      retire();
+    }
+  }
+
+  function retire() {
+    hide();
+    host?.remove();
+    host = null;
+    ui = null;
   }
 
   function show() {
