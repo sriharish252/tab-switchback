@@ -128,3 +128,7 @@ The browser test sets `CHROME_PATH` to Chrome for Testing or Chromium (branded
 Chrome ignores the flag it uses to load the extension), runs Chrome in a window
 on a virtual display, and types with xdotool so Chrome's own shortcut handling
 is exercised exactly as for a person. Screenshots land in `tests/out/`.
+
+## License
+
+[MIT](LICENSE). Fork it, change it, use it on your own devices.

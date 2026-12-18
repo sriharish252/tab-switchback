@@ -10,5 +10,6 @@
   },
   "devDependencies": {
     "puppeteer-core": "^26.2.0"
-  }
+  },
+  "license": "MIT"
 }
