@@ -48,7 +48,7 @@
       backdrop-filter: blur(28px) saturate(1.6);
       -webkit-backdrop-filter: blur(28px) saturate(1.6);
       opacity: 0; transform: scale(0.98);
-      transition: opacity 80ms ease-out, transform 80ms ease-out;
+      transition: opacity 50ms ease-out, transform 50ms ease-out;
       color: var(--text);
     }
     .stage.on .panel { opacity: 1; transform: none; }

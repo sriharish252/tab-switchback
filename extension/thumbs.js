@@ -39,11 +39,6 @@ export function rename(oldId, newId) {
   save();
 }
 
-/** Resolves once any capture already running has finished. */
-export function idle() {
-  return inFlight;
-}
-
 /** Capture a window's visible tab after `delay` ms (later calls replace earlier ones). */
 export function schedule(windowId, tabId, delay = 500) {
   clearTimeout(timers.get(windowId));

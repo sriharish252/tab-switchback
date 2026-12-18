@@ -403,6 +403,12 @@ try {
       return thumbs?.length ?? 0;
     });
     assert.ok(n >= 3, `only ${n} previews`);
+    // Save every preview so a person can check none caught the strip itself.
+    const shots = await worker.evaluate(async () => (await chrome.storage.session.get('thumbs')).thumbs ?? []);
+    const fs = await import('node:fs/promises');
+    for (const [tabId, url] of shots) {
+      await fs.writeFile(path.join(out, `preview-${tabId}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
+    }
   });
   await check('switching back to Ctrl+Q gives Chrome its Ctrl+Tab back', async () => {
     const { page, status, ok } = await chooseShortcut('q', false);

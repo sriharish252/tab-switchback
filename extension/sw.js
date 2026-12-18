@@ -40,7 +40,10 @@ const ready = queue(init);
 async function init() {
   enabled = (await loadSettings()).enabled;
   showOnOff();
-  await thumbs.init(() => Boolean(session?.shown));
+  // While the strip is being drawn or shown, previews are not taken (and any
+  // screenshot that finishes in that window is thrown away), so the strip can
+  // never end up inside a preview.
+  await thumbs.init(() => Boolean(session?.drawing || session?.shown));
   const [{ mru: saved }, tabs] = await Promise.all([
     chrome.storage.session.get('mru'),
     chrome.tabs.query({}),
@@ -179,6 +182,7 @@ async function start(delta, tab) {
     tabs,
     index: delta > 0 ? 1 : tabs.length - 1,
     settings,
+    drawing: false,
     shown: false,
     showTimer: null,
     watchdog: null,
@@ -206,8 +210,6 @@ async function start(delta, tab) {
   }
   if (answer.held === false) return commit(); // quick tap: Ctrl already up
 
-  // Freshen the current tab's preview before anything is drawn over it.
-  if (settings.previews) thumbs.captureNow(current.windowId, current.id);
   session.showTimer = setTimeout(() => queue(() => show(id)), settings.holdDelay);
   armWatchdog();
 }
@@ -232,9 +234,10 @@ async function commit(indexOverride) {
   if (indexOverride != null && s.tabs[indexOverride]) s.index = indexOverride;
   logSwitch(s, s.index === 0 ? 'stayed' : `went to #${s.index + 1}`);
   const target = s.tabs[s.index];
-  await hideOverlay(s);
-  if (!target || s.index === 0) return;
+  if (!target || s.index === 0) return hideOverlay(s);
+  // Switch first; the strip is cleared from the old tab right after, out of sight.
   await chrome.tabs.update(target.id, { active: true }).catch(() => {});
+  hideOverlay(s);
   if (target.windowId !== s.origin.windowId) {
     await chrome.windows.update(target.windowId, { focused: true }).catch(() => {});
   }
@@ -292,9 +295,7 @@ function payload(s) {
 async function show(id) {
   const s = session;
   if (!s || s.id !== id || s.shown) return;
-  // Don't let a screenshot in progress catch the strip.
-  await Promise.race([thumbs.idle(), sleep(200)]);
-  if (session !== s) return;
+  s.drawing = true;
   const reply = await chrome.tabs
     .sendMessage(s.origin.id, payload(s), { frameId: 0 })
     .catch(() => null);
@@ -385,10 +386,6 @@ async function shortcutModifier() {
 async function activeTab() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   return tab ?? null;
-}
-
-function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
 }
 
 // Read-only view for the automated browser test (tests/e2e.mjs).
