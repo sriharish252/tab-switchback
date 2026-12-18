@@ -5,7 +5,7 @@
 // browse: shortly after a tab becomes active or finishes loading. Each shot is
 // shrunk to a small 16:10 JPEG and the latest MAX are kept in session storage.
 
-const MAX = 30;
+const MAX = 40; // enough for a full 20-tab switcher plus recent extras (~20 KB each)
 const MIN_GAP_MS = 550;
 const WIDTH = 360;
 const RATIO = 10 / 16;

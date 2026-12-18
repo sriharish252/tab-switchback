@@ -53,7 +53,7 @@ Click the toolbar icon, or **Details → Extension options**.
 
 | Setting | Default |
 | --- | --- |
-| Tabs in the switcher | 5 |
+| Tabs in the switcher (2 to 20; more than 6 show as a grid) | 5 |
 | Recent tabs from | This window only |
 | Show the switcher after holding for | 120 ms |
 | Page previews | On |
@@ -78,7 +78,7 @@ Click the toolbar icon, or **Details → Extension options**.
   fullscreen video. It never takes focus.
 - **Previews** (`thumbs.js`): Chrome can only screenshot the visible tab, at
   most twice a second, so a small preview is taken shortly after each tab
-  becomes active or finishes loading. The last 30 are kept in memory only.
+  becomes active or finishes loading. The last 40 are kept in memory only.
 - **Browser pages** (chrome:// pages, the New Tab page, the Web Store, the
   settings page itself) don't allow extension scripts, and a page can't see
   keys while the address bar or a side panel has focus. There, presses that

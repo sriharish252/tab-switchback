@@ -8,7 +8,7 @@ To work, it keeps the following on your device only:
 - **The order you used your tabs in** (tab and window ID numbers), so it can
   list your most recent tabs. Kept in Chrome's session storage, which is
   cleared when Chrome closes.
-- **Small screenshots of recently viewed tabs** (up to 30), shown as previews
+- **Small screenshots of recently viewed tabs** (up to 40), shown as previews
   in the switcher. Kept in session storage and cleared when Chrome closes. You
   can turn previews off in settings.
 - **A short log of your last 20 switches** (time, the kind of page such as

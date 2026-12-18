@@ -10,8 +10,14 @@
       display: flex; align-items: center; justify-content: center;
       pointer-events: none;
       font: 500 12.5px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --n: 5;
-      --card: min(184px, calc((100vw - 120px) / var(--n)));
+      --cols: 5;
+      --rows: 1;
+      /* Cards shrink to fit the window both across and down. */
+      --card: min(
+        184px,
+        calc((100vw - 120px) / var(--cols) - 10px),
+        calc(((100vh - 104px) / var(--rows) - 45px) * 1.6 + 12px)
+      );
       --bg: rgba(28, 28, 31, 0.78);
       --edge: rgba(255, 255, 255, 0.09);
       --text: #f2f2f4;
@@ -33,7 +39,8 @@
     }
     .panel {
       pointer-events: auto;
-      display: flex; gap: 10px; padding: 12px;
+      display: grid; gap: 10px; padding: 12px;
+      grid-template-columns: repeat(var(--cols), var(--card));
       background: var(--bg);
       border: 1px solid var(--edge);
       border-radius: 18px;
@@ -152,7 +159,12 @@
         key = next;
         cards = items.map(card);
         panel.replaceChildren(...cards);
-        stage.style.setProperty('--n', String(items.length));
+        // One row up to 6 tabs, then an even grid (10 tabs = 2 rows of 5,
+        // 20 = 4 rows of 5), filled left to right, top to bottom.
+        const n = items.length;
+        const cols = n <= 6 ? n : Math.ceil(n / Math.ceil(n / 6));
+        stage.style.setProperty('--cols', String(cols));
+        stage.style.setProperty('--rows', String(Math.ceil(n / cols)));
       }
       select(index);
     }
