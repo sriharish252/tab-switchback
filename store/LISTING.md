@@ -51,14 +51,18 @@ Open source under the MIT license.
 | Field | File |
 | --- | --- |
 | Store icon | Taken from the zip (`icons/icon128.png`, 96 px art with 16 px padding) |
-| Screenshot 1 | `screenshot-1-switcher.png` |
-| Screenshot 2 | `screenshot-2-dark.png` |
-| Screenshot 3 | `screenshot-3-grid.png` |
+| Screenshot 1 | `screenshot-1-switcher.png`: switching back from Yosemite to the tab used just before it |
+| Screenshot 2 | `screenshot-2-recent-order.png`: same tabs, different history, so the order changes |
+| Screenshot 3 | `screenshot-3-grid.png`: eight tabs shown as a grid |
 | Screenshot 4 | `screenshot-4-settings.png` |
 | Screenshot 5 | `screenshot-5-toggle.png` |
 | Small promo tile (440×280) | `promo-small-440x280.png` |
 
-The sites shown in the screenshots are made-up sample pages.
+The screenshots show real public pages (Wikipedia, OpenStreetMap, the Python
+docs, the U.S. National Park Service and NASA's Astronomy Picture of the Day)
+with no account signed in. In shots 1 to 3, the blue numbers on Chrome's tabs
+match the cards: the switcher lists tabs by when you last used them, not by
+their place in the tab strip.
 
 **Official URL:** none (needs a verified domain; skip)
 
