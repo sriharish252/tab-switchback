@@ -92,11 +92,16 @@ Switch between your recently used browser tabs with a keyboard shortcut, showing
 
 **Remote code:** No, I am not using remote code. All code ships in the package.
 
-**Data usage:** nothing is collected or transmitted; previews and tab order stay
-on the device and are cleared when Chrome closes. Leave all data-type boxes
-unticked unless the form's definitions say on-device handling counts, then
-tick **Website content** (the preview images) only. Tick all three
-certifications (no selling, no unrelated use, no creditworthiness use).
+**Data usage:** the Store counts data that stays on the device too, so tick:
+
+- **Web history**: tab titles, URLs and the order tabs were last used.
+- **Website content**: the small page previews.
+- **User activity**: whether Ctrl, Alt or Esc is held while switching, and
+  mouse hover or clicks on the cards. Nothing is logged.
+
+Leave the rest unticked. Tick all three certifications (no selling, no
+unrelated use, no creditworthiness use). Nothing is transmitted; the
+description and PRIVACY.md say everything stays on the device.
 
 **Privacy policy URL:** https://github.com/sriharish252/tab-switchback/blob/main/PRIVACY.md
 
