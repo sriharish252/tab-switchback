@@ -50,7 +50,7 @@ Open source under the MIT license.
 
 | Field | File |
 | --- | --- |
-| Store icon | Taken from the zip (`icons/icon128.png`, 96 px art with 16 px padding) |
+| Store icon (128×128) | `store-icon-128x128.png` (same as the extension's `icons/icon128.png`, with transparent padding) |
 | Screenshot 1 | `screenshot-1-switcher.png`: switching back from Yosemite to the tab used just before it |
 | Screenshot 2 | `screenshot-2-recent-order.png`: same tabs, different history, so the order changes |
 | Screenshot 3 | `screenshot-3-grid.png`: eight tabs shown as a grid |
